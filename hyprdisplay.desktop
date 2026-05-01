@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=HyprDisplay
 Comment=Monitor control for Hyprland
-Exec=hyprdisplay
+Exec=/home/hbwal/.local/bin/hyprdisplay
 Icon=preferences-desktop-display
 Terminal=false
 Type=Application

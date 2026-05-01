@@ -25,15 +25,19 @@ echo ""
 # ── 1. Dependencies ───────────────────────────────────────────────────────────
 info "Checking dependencies..."
 
-if ! python3 -c "import gi; gi.require_version('Gtk','4.0'); gi.require_version('Adw','1')" 2>/dev/null; then
-    warn "Missing Python GTK4 / libadwaita bindings."
+MISSING=()
+python3 -c "import gi; gi.require_version('Gtk','4.0'); gi.require_version('Adw','1')" 2>/dev/null || MISSING+=("python-gobject gtk4 libadwaita")
+python3 -c "import textual" 2>/dev/null || MISSING+=("python-textual")
+
+if [[ ${#MISSING[@]} -gt 0 ]]; then
+    warn "Missing dependencies: ${MISSING[*]}"
     echo ""
     echo "Install with:"
-    echo "  sudo pacman -S python-gobject gtk4 libadwaita"
+    echo "  sudo pacman -S --needed python-gobject gtk4 libadwaita python-textual"
     echo ""
     read -rp "Install now? [Y/n] " ans
     if [[ "${ans,,}" != "n" ]]; then
-        sudo pacman -S --needed python-gobject gtk4 libadwaita
+        sudo pacman -S --needed python-gobject gtk4 libadwaita python-textual
     else
         error "Dependencies required. Aborting."
     fi
@@ -50,14 +54,31 @@ mkdir -p "$BIN_DIR" "$APP_DIR"
 SCRIPT_SRC="$(dirname "$0")/hyprdisplay.py"
 SCRIPT_DST="$BIN_DIR/hyprdisplay"
 
-info "Installing to $SCRIPT_DST..."
-cp "$SCRIPT_SRC" "$SCRIPT_DST"
-chmod +x "$SCRIPT_DST"
-success "Script installed."
+# GUI app — skip copy if already a symlink (dev mode)
+info "Installing GUI app to $SCRIPT_DST..."
+if [[ -L "$SCRIPT_DST" ]]; then
+    warn "GUI already installed as symlink — skipping copy."
+else
+    cp "$(dirname "$0")/hyprdisplay.py" "$SCRIPT_DST"
+    chmod +x "$SCRIPT_DST"
+fi
+success "GUI app ready."
+
+# TUI app
+TUI_SRC="$(dirname "$0")/hyprdisplay_tui.py"
+TUI_DST="$BIN_DIR/hyprdisplay-tui"
+if [[ -f "$TUI_SRC" ]]; then
+    info "Installing TUI app to $TUI_DST..."
+    cp -f "$TUI_SRC" "$TUI_DST"
+    chmod +x "$TUI_DST"
+    success "TUI app installed."
+fi
 
 # ── 4. Desktop entry ──────────────────────────────────────────────────────────
 info "Installing .desktop entry..."
 cp "$(dirname "$0")/hyprdisplay.desktop" "$APP_DIR/hyprdisplay.desktop"
+# Patch Exec= to use full path so rofi/wofi can find it regardless of PATH
+sed -i "s|Exec=hyprdisplay|Exec=$BIN_DIR/hyprdisplay|" "$APP_DIR/hyprdisplay.desktop"
 update-desktop-database "$APP_DIR" 2>/dev/null || true
 success ".desktop entry installed."
 
@@ -73,7 +94,8 @@ fi
 echo ""
 echo -e "${GREEN}${BOLD}Done!${NC} Run HyprDisplay with:"
 echo ""
-echo "  hyprdisplay"
+echo "  hyprdisplay         (GUI — GTK4 window)"
+echo "  hyprdisplay-tui     (TUI — runs in terminal)"
 echo ""
 echo "Or search for 'HyprDisplay' in your app launcher (wofi/rofi)."
 echo ""
