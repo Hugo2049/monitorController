@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=HyprDisplay
+Comment=Monitor control for Hyprland
+Exec=hyprdisplay
+Icon=preferences-desktop-display
+Terminal=false
+Type=Application
+Categories=Settings;HardwareSettings;
+Keywords=monitor;display;resolution;refresh;scale;hyprland;
+StartupWMClass=hyprdisplay
