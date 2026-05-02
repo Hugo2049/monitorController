@@ -9,6 +9,13 @@ Change layouts, resolution, refresh rate, and scale — all without touching con
 
 ---
 
+## Preview
+
+<img width="1893" height="1011" alt="image" src="https://github.com/user-attachments/assets/d9852d1d-db59-4bc4-a89d-4b58315aeb80" />
+
+
+---
+
 ## Features
 
 - **Layout presets** — Dual Extended, Mirror, Laptop Only, External Only
